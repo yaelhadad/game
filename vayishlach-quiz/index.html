@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>חידון פרשת וישלח - כיתה ג</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:'Heebo',sans-serif;background:linear-gradient(160deg,#ffe0f0,#e0f0ff 50%,#fff6c9);min-height:100vh;display:flex;justify-content:center;padding:16px;color:#2b2b4b}
+#app{width:100%;max-width:560px}
+.card{background:#fff;border-radius:28px;padding:22px 18px;box-shadow:0 10px 30px rgba(80,60,160,.18)}
+h1{text-align:center;font-size:30px;font-weight:900;color:#7b3fe4;margin-bottom:6px}
+.bar{height:14px;background:#eee;border-radius:99px;overflow:hidden;margin-bottom:6px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#ff6bb5,#ffb347,#4cd964);transition:width .4s}
+.cnt{text-align:center;font-size:15px;margin-bottom:12px;font-weight:700;color:#7b3fe4}
+.q{font-size:23px;font-weight:900;text-align:center;margin:10px 0 18px;line-height:1.35}
+.opt{display:flex;align-items:center;gap:12px;width:100%;border:3px solid transparent;border-radius:18px;padding:14px;margin-bottom:11px;font:700 19px 'Heebo',sans-serif;color:#fff;cursor:pointer;text-align:right;transition:transform .15s}
+.opt:active{transform:scale(.97)}
+.opt b{flex:none;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.35);display:grid;place-items:center}
+.c0{background:#ff5d8f}.c1{background:#4a90e2}.c2{background:#f5a623}.c3{background:#34c759}
+.opt.dim{opacity:.4;pointer-events:none}
+.opt.right{opacity:1;border-color:#1b7f2e;box-shadow:0 0 0 4px #b6f5c0}
+.opt.wrong{opacity:1;background:#999;animation:sh .35s}
+@keyframes sh{25%{transform:translateX(8px)}75%{transform:translateX(-8px)}}
+.fb{min-height:30px;text-align:center;font-size:20px;font-weight:900;margin:4px 0 8px}
+.next,.again{display:block;margin:6px auto 0;border:0;border-radius:99px;padding:13px 34px;font:900 20px 'Heebo',sans-serif;background:#7b3fe4;color:#fff;cursor:pointer}
+.big{font-size:70px;text-align:center}
+.score{text-align:center;font-size:44px;font-weight:900;color:#7b3fe4;margin:6px 0}
+.msg{text-align:center;font-size:21px;margin-bottom:16px}
+</style>
+</head>
+<body>
+<div id="app"><div class="card" id="card"></div></div>
+<script>
+const Q=[
+["מה פרשת השבוע?",["ויצא","ויירא","וישלח","לך לך"],2],
+["מי בא לקראת יעקב עם 400 איש?",["לבן","יוסף","עשו","רחל"],2],
+["מה כתוב בתורה על מצבו של יעקב?",["\"ויירא יעקב מאד\"","\"וישמח יעקב מאד\"","\"ויכעס יעקב מאד\"","\"וישן יעקב מאד\""],0],
+["מה יעקב לא עשה כשפחד?",["התפלל","התכונן","נתן מתנה","ברח"],3],
+["לפי רש\"י, על מה יעקב התכונן?",["אוכל, שינה ונסיעה","בגדים, כסף ובית","דורון, תפילה ומלחמה","שיר, ריקוד ומשחק"],2],
+["לפי הסיפור, התפילה היא כמו איזה איבר בגוף?",["היד","הרגל","העין","הלב"],3],
+["איזה משפט של יעקב הוא תודה?",["\"קטנתי מכל החסדים\"","\"הצילני נא מיד אחי\"","\"ואתה אמרת היטב איטיב עמך\"","\"ויירא יעקב מאד\""],0],
+["מה יעקב ביקש מה'?",["שיבוא עשו עם מתנות","שיחזיר לו את רחל","שיתן לו כסף","שיציל אותו מיד אחיו"],3],
+["מה זה \"דורון\"?",["מתנה","מקל","תפילה","מלחמה"],0],
+["למה רחל אמנו נקברה בצד הדרך, לפי רש\"י?",["כי שם היה בית הקברות של המשפחה","כדי שתתפלל על עם ישראל כשיעבור שם","כי היא לא רצתה להיקבר בבית לחם","כי יעקב הלך לשם לבדו"],1]
+];
+const L=["א","ב","ג","ד"],card=document.getElementById('card');
+let i=0,s=0,done=false;
+const ok=["כל הכבוד! 🌟","מעולה! 🎉","נכון מאוד! 👏","יפה מאוד! ⭐"];
+function start(){i=0;s=0;show()}
+function show(){
+ done=false;const [q,o]=Q[i];
+ card.innerHTML=`<h1>חידון פרשת וישלח</h1>
+ <div class="bar"><i style="width:${i/Q.length*100}%"></i></div>
+ <div class="cnt">שאלה ${i+1} מתוך ${Q.length}</div>
+ <div class="q">${q}</div>
+ ${o.map((t,k)=>`<button class="opt c${k}" data-k="${k}"><b>${L[k]}</b><span>${t}</span></button>`).join('')}
+ <div class="fb" id="fb"></div><div id="nx"></div>`;
+ card.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(+b.dataset.k));
+}
+function pick(k){
+ if(done)return;done=true;const a=Q[i][2],fb=document.getElementById('fb');
+ card.querySelectorAll('.opt').forEach((b,j)=>{
+  if(j===a)b.classList.add('right');else if(j===k)b.classList.add('wrong');else b.classList.add('dim');});
+ if(k===a){s++;fb.textContent=ok[i%4];fb.style.color='#1b7f2e'}
+ else{fb.textContent="לא נורא, התשובה הנכונה מסומנת בירוק 💚";fb.style.color='#d9534f'}
+ document.getElementById('nx').innerHTML=`<button class="next">${i<Q.length-1?'השאלה הבאה ◀':'לתוצאה 🏆'}</button>`;
+ document.querySelector('.next').onclick=()=>{i++;i<Q.length?show():end()};
+}
+function end(){
+ const m=s>=9?"אלופה! את מכירה את הפרשה מעולה!":s>=6?"יפה מאוד! כמעט שם!":"כל הכבוד על המאמץ, נסי שוב!";
+ card.innerHTML=`<div class="big">${s>=9?'🏆':s>=6?'🌟':'💪'}</div><h1>סיימנו!</h1>
+ <div class="score">${s} / ${Q.length}</div><div class="msg">${m}</div>
+ <button class="again">שוב מההתחלה 🔄</button>`;
+ card.querySelector('.again').onclick=start;
+}
+start();
+</script>
+</body>
+</html>
