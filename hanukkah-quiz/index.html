@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>חידון חנוכה - כיתה ג</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:'Heebo',sans-serif;background:linear-gradient(160deg,#dbe9ff,#fff3c4 55%,#e6dcff);min-height:100vh;display:flex;justify-content:center;padding:16px;color:#1f2a5a}
+#app{width:100%;max-width:560px}
+.card{background:#fff;border-radius:28px;padding:22px 18px;box-shadow:0 10px 30px rgba(40,70,160,.2)}
+h1{text-align:center;font-size:30px;font-weight:900;color:#2f4fd0;margin-bottom:6px}
+.bar{height:14px;background:#eee;border-radius:99px;overflow:hidden;margin-bottom:6px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#4a7bff,#ffc83d,#ff9f1c);transition:width .4s}
+.cnt{text-align:center;font-size:15px;margin-bottom:12px;font-weight:700;color:#2f4fd0}
+.q{font-size:23px;font-weight:900;text-align:center;margin:10px 0 18px;line-height:1.35}
+.opt{display:flex;align-items:center;gap:12px;width:100%;border:3px solid transparent;border-radius:18px;padding:14px;margin-bottom:11px;font:700 19px 'Heebo',sans-serif;color:#fff;cursor:pointer;text-align:right;transition:transform .15s}
+.opt:active{transform:scale(.97)}
+.opt b{flex:none;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.35);display:grid;place-items:center}
+.c0{background:#3b6fe8}.c1{background:#e8920f}.c2{background:#8a4fd8}.c3{background:#17a589}
+.opt.dim{opacity:.4;pointer-events:none}
+.opt.right{opacity:1;border-color:#1b7f2e;box-shadow:0 0 0 4px #b6f5c0}
+.opt.wrong{opacity:1;background:#999;animation:sh .35s}
+@keyframes sh{25%{transform:translateX(8px)}75%{transform:translateX(-8px)}}
+.fb{min-height:30px;text-align:center;font-size:20px;font-weight:900;margin:4px 0 8px}
+.next,.again{display:block;margin:6px auto 0;border:0;border-radius:99px;padding:13px 34px;font:900 20px 'Heebo',sans-serif;background:#2f4fd0;color:#fff;cursor:pointer}
+.big{font-size:70px;text-align:center}
+.score{text-align:center;font-size:44px;font-weight:900;color:#2f4fd0;margin:6px 0}
+.msg{text-align:center;font-size:21px;margin-bottom:16px}
+</style>
+</head>
+<body>
+<div id="app"><div class="card" id="card"></div></div>
+<script>
+const Q=[
+["באיזה חודש עברי חל חנוכה?",["תשרי","כסלו","אדר","ניסן"],1],
+["כמה ימים חוגגים חנוכה?",["שבעה","עשרה","שלושה","שמונה"],3],
+["מה היה הנס הגדול בבית המקדש?",["הקירות נהפכו לזהב","המנורה התחילה לדבר","פך קטן של שמן דלק שמונה ימים","נפל שלג בבית המקדש"],2],
+["מי ניצחו במלחמה נגד היוונים?",["החשמונאים, יהודה המכבי ואחיו","הרומאים","המצרים","הפלשתים"],0],
+["מה רצו היוונים מעם ישראל?",["שנתן להם מתנות","שנעזוב את ארץ ישראל","שנבנה להם ארמון","שנפסיק לשמור תורה ומצוות"],3],
+["כמה נרות מדליקים בלילה השלישי, לא כולל השמש?",["שני נרות","שלושה נרות","ארבעה נרות","שמונה נרות"],1],
+["איך קוראים לנר שמדליקים בו את שאר הנרות?",["השמש","הירח","הכוכב","המלך"],0],
+["מה כתוב על הסביבון בארץ ישראל?",["נר גדול היה פה","נס קטן היה פה","נס גדול היה פה","נר קטן היה שם"],2],
+["למה גם נשים ובנות מדליקות נרות חנוכה?",["כי אסור להן לעשות דברים אחרים","כי גם הן היו באותו הנס","כי אין מי שיעשה זאת","כי כך נוהגים בכל יום"],1],
+["איזה שיר שרים אחרי הדלקת הנרות?",["התקווה","שלום עליכם","אדון עולם","מעוז צור"],3]
+];
+const L=["א","ב","ג","ד"],card=document.getElementById('card');
+let i=0,s=0,done=false;
+const ok=["כל הכבוד! 🕎","מעולה! 🎉","נכון מאוד! 👏","יפה מאוד! ⭐"];
+function start(){i=0;s=0;show()}
+function show(){
+ done=false;const [q,o]=Q[i];
+ card.innerHTML=`<h1>🕎 חידון חנוכה</h1>
+ <div class="bar"><i style="width:${i/Q.length*100}%"></i></div>
+ <div class="cnt">שאלה ${i+1} מתוך ${Q.length}</div>
+ <div class="q">${q}</div>
+ ${o.map((t,k)=>`<button class="opt c${k}" data-k="${k}"><b>${L[k]}</b><span>${t}</span></button>`).join('')}
+ <div class="fb" id="fb"></div><div id="nx"></div>`;
+ card.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(+b.dataset.k));
+}
+function pick(k){
+ if(done)return;done=true;const a=Q[i][2],fb=document.getElementById('fb');
+ card.querySelectorAll('.opt').forEach((b,j)=>{
+  if(j===a)b.classList.add('right');else if(j===k)b.classList.add('wrong');else b.classList.add('dim');});
+ if(k===a){s++;fb.textContent=ok[i%4];fb.style.color='#1b7f2e'}
+ else{fb.textContent="לא נורא, התשובה הנכונה מסומנת בירוק 💚";fb.style.color='#d9534f'}
+ document.getElementById('nx').innerHTML=`<button class="next">${i<Q.length-1?'השאלה הבאה ◀':'לתוצאה 🏆'}</button>`;
+ document.querySelector('.next').onclick=()=>{i++;i<Q.length?show():end()};
+}
+function end(){
+ const m=s>=9?"אלופה! את מכירה את חנוכה מעולה!":s>=6?"יפה מאוד! כמעט שם!":"כל הכבוד על המאמץ, נסי שוב!";
+ card.innerHTML=`<div class="big">${s>=9?'🏆':s>=6?'🌟':'💪'}</div><h1>סיימנו!</h1>
+ <div class="score">${s} / ${Q.length}</div><div class="msg">${m}</div>
+ <button class="again">שוב מההתחלה 🔄</button>`;
+ card.querySelector('.again').onclick=start;
+}
+start();
+</script>
+</body>
+</html>
